@@ -1,12 +1,24 @@
 package android.atl;
 
+import android.annotation.NonNull;
 import java.io.File;
 
 public final class ATLPaths {
+	@NonNull
 	public static final File app_data_dir_base;
+	@NonNull
 	public static final File installed_apks_dir;
+	@NonNull
+	public static final File api_impl_jar;
+	@NonNull
+	public static final File gstub_jar;
 
 	static {
+		// The main executable set api-impl.jar as the first element of "java.class.path"
+		String cp = System.getProperty("java.class.path");
+		api_impl_jar = new File(cp.substring(0, cp.indexOf(':'))).getAbsoluteFile();
+		// gstub.jar is always next to api-impl.jar in both release and debug builds
+		gstub_jar = new File(ATLPaths.api_impl_jar.getParentFile(), "gstub.jar");
 		// Mirror how main.c calculates app_data_dir_base
 		String ANDROID_APP_DATA_DIR = System.getenv("ANDROID_APP_DATA_DIR");
 		if (ANDROID_APP_DATA_DIR != null && !ANDROID_APP_DATA_DIR.isEmpty()) {
